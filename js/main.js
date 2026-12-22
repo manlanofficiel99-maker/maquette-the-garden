@@ -13,7 +13,9 @@
     im('jardin', [.5, .35], [.47, .4]), im('salle', [.5, .5], [.72, .5]), im('piscine', [.5, .6], [.68, .5]),
     im('pizza', [.5, .42], [.5, .4]), im('barjour', [.5, .5], [.42, .5]), im('barnuit', [.5, .55], [.55, .5])
   ];
+  DEFS[3].objet = 'img/pizza-dessus.webp';
   const HEURES = [22.5, 30, 34, 37, 41.5, 44, 48];
+  const HALO = [1, .12, .35, .8, .3, .8];
   const VOILE = [.9, .95, .9, 1, .95, 1.05];
   const journee = $('#journee'), scene = $('#scene'), toile = $('#toile'), moments = $$('.moment'), N = moments.length;
   let moteur = null;
@@ -26,20 +28,31 @@
     });
   }
 
-  function titreCanvas() {
+  // les mots géants, dessinés une fois puis placés dans la profondeur : texte, largeur, hauteur maxi, ligne de base
+  const MOTS = [['THE GARDEN'], ['BONJOUR', .56, .34, .36, .24, .10], ['PLOUF', .72, .42, .52, .52], ['GIGANTESCA', .92, .34, .33, .2], ['SANTÉ', .74, .42, .46, .36], ['MINUIT', .58, .44, .36, .27, .33]];
+  function motCanvas(i) {
     const r = toile.getBoundingClientRect(); if (r.width < 2) return;
-    const k = Math.min(1, 2048 / Math.max(r.width, r.height)) * (petit ? 1.5 : 1.25), c = document.createElement('canvas');
-    const w = c.width = Math.round(r.width * k), h = c.height = Math.round(r.height * k), x = c.getContext('2d');
+    const k = Math.min(1, 2048 / Math.max(r.width, r.height)) * (petit ? 1.5 : 1.25) * (i ? .8 : 1), c = document.createElement('canvas');
+    const w = c.width = Math.round(r.width * k), h = c.height = Math.round(r.height * k), x = c.getContext('2d'), portrait = h > w, m = MOTS[i];
     x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
-    const portrait = h > w, lignes = portrait ? ['THE', 'GARDEN'] : ['THE GARDEN'], large = w * (portrait ? .88 : .86);
-    const cible = portrait ? 'GARDEN' : lignes[0];
+    const lignes = i ? [m[0]] : portrait ? ['THE', 'GARDEN'] : ['THE GARDEN'], large = w * (i ? (portrait ? .9 : m[1]) : portrait ? .88 : .86), cible = lignes[lignes.length - 1];
     const police = t => { x.font = `${t}px Tenor, "Gill Sans", sans-serif`; };
     police(100); if ('letterSpacing' in x) x.letterSpacing = '2px';
-    let t = 100 * large / x.measureText(cible).width; t = Math.min(t, h * (portrait ? .2 : .36));
+    let t = 100 * large / x.measureText(cible).width; t = Math.min(t, h * (i ? m[2] : portrait ? .2 : .36));
     police(t); if ('letterSpacing' in x) x.letterSpacing = t * .02 + 'px';
-    const y0 = portrait ? h * .2 : Math.max(h * .4, t * .74 + 86 * k);
-    lignes.forEach((l, i) => { x.fillText(l, (w - x.measureText(l).width) / 2, y0 + i * t * .92); });
-    moteur.titre(c);
+    const y0 = i ? h * m[portrait ? 4 : 3] : portrait ? h * .2 : Math.max(h * .4, t * .74 + 86 * k);
+    lignes.forEach((l, j) => { x.fillText(l, !portrait && m[5] ? w * m[5] : (w - x.measureText(l).width) / 2, y0 + j * t * .92); });
+    moteur.mot(i, c);
+  }
+  const motsCanvas = () => MOTS.forEach((_, i) => motCanvas(i));
+
+  // la pizza : elle arrive en tournoyant, se pose, s'ouvre, une part se lève
+  function posePizza(g, t, cx, cy) {
+    if (g < -.5 || g > .75) return null;
+    const d = calme.matches ? 0 : 1, e = lisse(-.5, -.06, g), sortie = lisse(.45, .74, g), portrait = innerHeight > innerWidth, part = 4, face = -1.02 - ((part + .5) * Math.PI / 4 - Math.PI);
+    return { x: portrait ? .47 : .655, y: (portrait ? .4 : .5) - sortie * .1 - (1 - e) * .1, r: (portrait ? .37 * innerWidth / innerHeight : .36) * (.03 + .97 * Math.pow(e, 1.1)) * (1 + sortie * .8),
+      ax: -.86 + .10 * cy + .03 * Math.sin(t * .6) - (1 - e) * 1.25 * d, ay: .12 * cx + .04 * Math.sin(t * .45), az: face + .10 * Math.sin(t * .35) + .5 * (.3 - g) + (1 - e) * 9 * d, part,
+      ouvre: .11 * lisse(.0, .2, g) + .25 * sortie, leve: lisse(.08, .4, g), alpha: lisse(-.48, -.4, g) };
   }
 
   function demarrerScene() {
@@ -49,12 +62,12 @@
     $$('.moment h2').forEach(decouper);
 
     const astre = $('#astre'), cadran = $('#cadran'), heure = $('#heure'), defiler = $('#defiler');
-    let val = null, cx = 0, cy = 0, mx = 0, my = 0, t = 0, avant = 0, lit = 0, vivant = true, boucle = 0, ondes = [], actif = -2, lent = 0, comptes = 0, derniereOnde = 0, debut = 0;
+    let val = null, cx = 0, cy = 0, mx = 0, my = 0, t = 0, avant = 0, vitesse = 0, suite = false, vivant = true, boucle = 0, ondes = [], actif = -2, lent = 0, comptes = 0, derniereOnde = 0, debut = 0;
 
     const cible = () => { const r = journee.getBoundingClientRect(), pas = (r.height - innerHeight) / (N - .35); return borne(-r.top / pas, 0, N - .35); };
 
     function textes(v) {
-      const k = Math.floor(v + .14), f = v - k, on = f < (k === N - 1 ? .5 : .56) ? k : -1;
+      const k = Math.floor(v + .14), f = v - k, on = f < (k === N - 1 ? .5 : .54) ? k : -1;
       if (on === actif) return; actif = on;
       moments.forEach((m, i) => { const a = i === on; m.classList.toggle('on', a); clearTimeout(m._t); if (a) m.classList.add('la'); else m._t = setTimeout(() => m.classList.remove('la'), 480); });
     }
@@ -71,16 +84,21 @@
 
     function image(now) {
       boucle = 0; const dt = Math.min(.1, (now - avant) / 1000 || .016); avant = now;
-      const c = cible(); val = val === null || calme.matches || Math.abs(c - val) > 1.6 ? c : val + (c - val) * (1 - Math.exp(-dt * 7));
+      const c = cible(), pre = val; val = val === null || calme.matches || Math.abs(c - val) > 1.6 ? c : val + (c - val) * (1 - Math.exp(-dt * 7));
       if (!calme.matches) t += dt;
       cx += (mx - cx) * (1 - Math.exp(-dt * 3)); cy += (my - cy) * (1 - Math.exp(-dt * 3));
-      const a = Math.min(Math.floor(val), N - 1), f = val - a, fin = a === N - 1;
-      moteur.demander(a); moteur.demander(a + 1).then(() => moteur.demander(a + 2));
-      if (!debut && (moteur.pret(0) || a)) debut = now; lit = debut ? borne((now - debut) / 1300, 0, 1) : 0;
-      const neon = calme.matches ? 1 : lit < .7 ? (.35 + .65 * lisse(0, .6, lit)) * (Math.sin(lit * 55) > -.2 ? 1 : .45) : 1;
+      vitesse += (((pre === null ? 0 : val - pre) / dt) - vitesse) * .2;
+      const a = Math.min(Math.floor(val), N - 1), f = val - a, fin = a === N - 1, k = fin ? 0 : borne((f - .44) / .56, 0, 1);
+      moteur.demander(a); if (calme.matches && a < N) moteur.lancer('f:5'); moteur.demander(a + 1);
+      if (debut && !suite) { suite = true; DEFS.reduce((p, _, i) => p.then(() => moteur.demander(i)).catch(() => {}), Promise.resolve()); }
+      if (!debut && (moteur.pret(0) || a)) debut = now;
+      const ouv = calme.matches || a ? 1 : debut ? borne((now - debut) / 4200, 0, 1) : 0;
+      const onde2 = Math.sin(Math.PI * k), BORNES = [[.2, .85], [.44, .56], [.12, 1], [.46, .54], [.05, 1]][a] || [0, 1];
       ondes = ondes.filter(o => t - o.t < 4);
       const d = calme.matches ? 0 : 1;
-      const ok = moteur.dessiner({ a, mix: fin ? 0 : lisse(.5, 1, f), p: borne(f / .75, 0, 1), t, cx: cx + d * .45 * Math.sin(t * .22), cy: cy + d * .4 * Math.sin(t * .17 + 1), lit: neon, dim: fin ? lisse(.42, .65, f) * .7 : 0, voile: VOILE[a] + ((VOILE[a + 1] || VOILE[a]) - VOILE[a]) * lisse(.5, 1, f), ondes });
+      const ok = moteur.dessiner({ a, tr: k > 0 ? (calme.matches ? 5 : a) : -1, k, mix: calme.matches ? lisse(0, 1, k) : lisse(BORNES[0], BORNES[1], k), p: borne(f / .75, 0, 1), t, ouv,
+        cx: cx + d * .45 * Math.sin(t * .22), cy: cy + d * .4 * Math.sin(t * .17 + 1), pizza: posePizza(val - 3, t, cx, cy),
+        halo: HALO[a] + ((HALO[a + 1] || HALO[a]) - HALO[a]) * k, vel: d * vitesse, flou: d * [.2, .02, .07, .02, .1, 0][a] * onde2 * onde2, voile: (VOILE[a] + ((VOILE[a + 1] || VOILE[a]) - VOILE[a]) * k) * (1 - .8 * onde2), ondes });
       if (ok && !racine.classList.contains('pret')) racine.classList.add('pret');
       textes(val); horloge(val);
       // baisse la finesse si l'appareil peine
@@ -99,11 +117,11 @@
     scene.addEventListener('pointerdown', e => { const [x, y] = viser(e); onde(x, y, 1.2); }, { passive: true });
 
     let rt = 0;
-    const redim = () => { moteur.taille(); clearTimeout(rt); rt = setTimeout(titreCanvas, 120); };
+    const redim = () => { moteur.taille(); clearTimeout(rt); rt = setTimeout(motsCanvas, 120); };
     new ResizeObserver(redim).observe(toile);
     toile.addEventListener('webglcontextlost', e => { e.preventDefault(); vivant = false; racine.classList.remove('gl', 'pret'); });
-    moteur.taille(); titreCanvas();
-    if (document.fonts) document.fonts.load('100px Tenor').then(titreCanvas);
+    moteur.taille(); motCanvas(0);
+    if (document.fonts) document.fonts.load('100px Tenor').then(motsCanvas);
     moteur.demander(0).then(relancer).catch(() => { vivant = false; racine.classList.remove('gl', 'pret'); });
     relancer();
 
@@ -137,7 +155,41 @@
     tete.classList.toggle('pose', $('#carte').getBoundingClientRect().top < innerHeight * .22);
     if (!calme.matches) derive.forEach(i => { const r = i.parentElement.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) i.style.transform = `translateY(${(((r.top + r.height / 2) / innerHeight - .5) * -13).toFixed(2)}%)`; });
   }
-  let att = 0; addEventListener('scroll', () => { if (!att) att = requestAnimationFrame(() => { att = 0; defilement(); }); }, { passive: true }); defilement();
+  /* ---------- Rideau de feuilles entre la journée et la carte ---------- */
+  const rideau = $('#rideau'), feuilles = $$('img', rideau).map((el, i) => {
+    const col = i * 3 % 5, lig = i * 7 % 4, x = i > 19 ? i - 20 : (col + .5) / 5, y = i > 19 ? .1 : (lig + .5) / 4, h = n => { const v = Math.sin(i * 127.1 + n * 311.7) * 43758.5; return v - Math.floor(v); };
+    return { el, x: x + (h(1) - .5) * .1, y: y + (h(2) - .5) * .1, a: (h(3) - .5) * 150 + (x < .5 ? 70 : -70), d: .22 * h(4), e: .92 + .3 * h(5), sens: x + (h(6) - .5) * .3 < .5 ? -1 : 1 };
+  });
+  let rideauVu = null;
+  function tirerRideau() {
+    const q = $('#carte').getBoundingClientRect().top / innerHeight, vu = !calme.matches && q < 1.5 && q > -.42;
+    if (vu !== rideauVu) { rideauVu = vu; rideau.classList.toggle('la', vu); }
+    if (!vu) return;
+    const ferme = borne((1.5 - q) / .8, 0, 1), ouvre = borne((.66 - q) / .6, 0, 1), w = innerWidth, h = innerHeight;
+    rideau.style.setProperty('--fond', (lisse(.62, .9, ferme) * (1 - lisse(.06, .3, ouvre))).toFixed(3));
+    feuilles.forEach(f => {
+      const a = lisse(f.d, f.d + .78, ferme), b = lisse(f.d, f.d + .78, ouvre), loin = (1 - a) + b, dx = f.sens * loin * Math.max(w * .95, h * .85), dy = (1 - a) * h * .75 - b * h * .55;
+      f.el.style.transform = `translate3d(${(f.x * w + dx).toFixed(1)}px,${(f.y * h + dy).toFixed(1)}px,0) translate(-50%,-42%) rotate(${(f.a + f.sens * loin * 85).toFixed(1)}deg) scale(${(f.e * (1 + b * .5)).toFixed(3)})`;
+    });
+  }
+
+  const ouverture = $('#ouverture'), enseigne = $$('#enseigne span');
+  function scenographie() {
+    tirerRideau();
+    if (calme.matches) return;
+    const r = ouverture.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) { const k = 1 - borne((innerHeight * .95 - r.top) / (innerHeight * .75), 0, 1); ouverture.style.clipPath = `inset(${(k * 16).toFixed(2)}% ${(k * 24).toFixed(2)}% round ${(k * 260).toFixed(0)}px)`; }
+    const e = enseigne[0].parentElement.getBoundingClientRect(), q = borne((innerHeight - e.top) / Math.max(e.height * 1.1, 1), 0, 1);
+    enseigne.forEach((l, i) => l.classList.toggle('allume', q > (i + 1) / (enseigne.length + 1)));
+  }
+  let att = 0; addEventListener('scroll', () => { if (!att) att = requestAnimationFrame(() => { att = 0; defilement(); scenographie(); }); }, { passive: true }); defilement(); scenographie();
+  addEventListener('resize', scenographie);
+
+  // relief des photos sous la souris
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && !calme.matches) $$('[data-relief]').forEach(z => {
+    z.addEventListener('pointermove', e => { const r = z.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; z.style.setProperty('--rx', (-y * 9).toFixed(2) + 'deg'); z.style.setProperty('--ry', (x * 11).toFixed(2) + 'deg'); z.style.setProperty('--dx', (-x * 26).toFixed(1) + 'px'); z.style.setProperty('--dy', (-y * 20).toFixed(1) + 'px'); });
+    z.addEventListener('pointerleave', () => ['--rx', '--ry', '--dx', '--dy'].forEach(p => z.style.removeProperty(p)));
+  });
 
   /* ---------- Carte ---------- */
   const onglets = $$('[role=tab]');
@@ -160,6 +212,7 @@
   pieces.forEach(li => { $('button', li).addEventListener('click', () => entrer(li)); li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && innerWidth > 800) entrer(li); }); });
 
   /* ---------- Apparitions ---------- */
+  $$('.intro h2,.brunch h2,.fetes h2,.deux h2,blockquote p').forEach(decouper);
   const cibles = $$('.intro,.onglets,.table,.visite,.brunch .texte,.fetes>*,.avis .cadre>*,.deux>*');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
