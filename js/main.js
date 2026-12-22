@@ -335,7 +335,7 @@
     $('#t-quand').textContent = date.value ? new Date(date.value + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : 'Choisissez une date';
     $('#t-heure').textContent = creneau.options[creneau.selectedIndex].textContent;
   };
-  const conseils = () => { billet(); const v = +nb.value; astuce.textContent = date.value === '2026-12-31' && creneau.value >= '19:00' ? 'Réveillon du 31 décembre : pass à 50 000 FCFA par adulte, 30 000 par enfant, 90 000 pour un couple.' : v >= 25 ? 'Dès 25 personnes, les menus buffet se confirment 48 heures avant.' : jourDe() === 0 && creneau.value >= '12:00' && creneau.value <= '15:00' ? 'C’est l’heure du brunch : buffet et piscine, 10 000 FCFA par adulte, 6 000 par enfant.' : ''; };
+  const conseils = () => { billet(); const v = +nb.value; astuce.textContent = date.value === '2026-12-31' && creneau.value >= '19:00' ? 'Réveillon du 31 décembre : pass à 50 000 FCFA par adulte, 30 000 par enfant, 90 000 pour un couple en prévente.' : v >= 25 ? 'Dès 25 personnes, les menus buffet se confirment 48 heures avant.' : jourDe() === 0 && creneau.value >= '12:00' && creneau.value <= '15:00' ? 'C’est l’heure du brunch : buffet et piscine, 10 000 FCFA par adulte, 6 000 par enfant.' : ''; };
   const erreur = (c, m) => { $('#' + c.id + '-e').textContent = m; if (m) c.setAttribute('aria-invalid', 'true'); else c.removeAttribute('aria-invalid'); return !m; };
   $$('[data-pas]').forEach(b => b.addEventListener('click', () => { nb.value = borne((parseInt(nb.value, 10) || 0) + +b.dataset.pas, 1, 200); erreur(nb, ''); conseils(); }));
   [date, creneau, nb].forEach(c => c.addEventListener('change', conseils));
