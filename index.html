@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Proposition de site pour The Garden</title>
@@ -15,9 +15,9 @@
 <meta property="og:locale" content="fr_FR">
 <link rel="icon" href="img/embleme.png">
 <link rel="preload" href="fonts/tenor.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=3">
-<script src="js/scene.js?v=3" defer></script>
-<script src="js/main.js?v=3" defer></script>
+<link rel="stylesheet" href="css/style.css?v=4">
+<script src="js/scene.js?v=4" defer></script>
+<script src="js/main.js?v=4" defer></script>
 </head>
 <body>
 <a class="saut" href="#carte">Aller au contenu</a>
@@ -77,13 +77,29 @@
     </div>
   </section>
 
+  <section class="chef" id="chef" aria-labelledby="chef-t">
+    <div class="plateau">
+      <p class="roi" aria-hidden="true"><span>Le</span><span>Roi</span></p>
+      <video class="film f1" data-film="planche-a" poster="img/v-planche-a.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <video class="film f3" data-film="planche-b" poster="img/v-planche-b.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <video class="film f2" data-film="chef" poster="img/v-chef.webp" muted loop playsinline preload="none" aria-label="Le chef Pascal présente la planche Fiesta, portée par deux serveurs"></video>
+      <div class="recit">
+        <h2 id="chef-t">Ici, on l’appelle le Roi.</h2>
+        <p>Le chef Pascal signe la planche Fiesta : 90&nbsp;000&nbsp;FCFA pour dix à douze personnes, gâteau offert.</p>
+        <dl class="mesures"><div><dt>de long</dt><dd>1,5&nbsp;m</dd></div><div><dt>de viande</dt><dd>10&nbsp;kg</dd></div><div><dt>de vues sur TikTok</dt><dd>2,4&nbsp;M</dd></div></dl>
+        <a class="btn plein" href="#carte" data-onglet="planches">Voir les planches</a>
+      </div>
+      <button class="pause" id="pause" type="button" aria-pressed="false">Mettre en pause</button>
+    </div>
+  </section>
+
   <section class="carte" id="carte">
     <div class="feuilles haut" aria-hidden="true"><img class="f0" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"><img class="f1" src="img/feuille-b.webp" alt="" width="900" height="1020" loading="lazy"><img class="f2" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"><img class="f3" src="img/feuille-b.webp" alt="" width="900" height="1020" loading="lazy"><img class="f4" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"><img class="f5" src="img/feuille-b.webp" alt="" width="900" height="1020" loading="lazy"><img class="f6" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"></div>
     <div class="cadre">
       <div class="intro"><h2>La carte</h2><p>Le Burkina d’abord, le reste du monde ensuite. Prix en francs CFA.</p></div>
       <div class="onglets" role="tablist" aria-label="Rubriques de la carte"><button type="button" role="tab" id="o-specialites" aria-controls="p-specialites" aria-selected="true" data-photo="cheffe">Spécialités</button><button type="button" role="tab" id="o-grillades" aria-controls="p-grillades" aria-selected="false" tabindex="-1" data-photo="planche1">Viandes et poissons</button><button type="button" role="tab" id="o-planches" aria-controls="p-planches" aria-selected="false" tabindex="-1" data-photo="planche2">À partager</button><button type="button" role="tab" id="o-pizzas" aria-controls="p-pizzas" aria-selected="false" tabindex="-1" data-photo="pizza">Pizzas</button><button type="button" role="tab" id="o-entrees" aria-controls="p-entrees" aria-selected="false" tabindex="-1" data-photo="buffet2">Entrées</button><button type="button" role="tab" id="o-desserts" aria-controls="p-desserts" aria-selected="false" tabindex="-1" data-photo="fruits">Desserts</button><button type="button" role="tab" id="o-bar" aria-controls="p-bar" aria-selected="false" tabindex="-1" data-photo="verres">Bar</button></div>
       <div class="table">
-        <div class="photos" id="photos" data-relief><img src="img/c-cheffe.webp" alt="Cuisinier du Garden en toque et tablier de tissu wax devant le buffet" data-photo="cheffe" class="vue" width="900" height="1100" loading="lazy"><img src="img/c-planche1.webp" alt="Longue planche de viandes grillées entourée de garnitures" data-photo="planche1" class="" width="900" height="1100" loading="lazy"><img src="img/c-planche2.webp" alt="Planche de mini-burgers, avocats farcis, poulet pané et frites" data-photo="planche2" class="" width="900" height="1100" loading="lazy"><img src="img/c-pizza.webp" alt="Pizza géante aux champignons découpée sur sa planche de bois" data-photo="pizza" class="" width="900" height="1100" loading="lazy"><img src="img/c-buffet2.webp" alt="Plats de crudités et d’œufs dressés pour le buffet" data-photo="buffet2" class="" width="900" height="1100" loading="lazy"><img src="img/c-fruits.webp" alt="Composition de fruits frais sculptés et verrines du buffet" data-photo="fruits" class="" width="900" height="1100" loading="lazy"><img src="img/c-verres.webp" alt="Deux cocktails de fruits sur le plateau du barman" data-photo="verres" class="" width="900" height="1100" loading="lazy"></div>
+        <div class="photos" id="photos" data-relief><img src="img/c-cheffe.webp" alt="Cuisinier du Garden en toque et tablier de tissu wax devant le buffet" data-photo="cheffe" class="vue" width="900" height="1100" loading="lazy"><img src="img/c-planche1.webp" alt="Longue planche de viandes grillées entourée de garnitures" data-photo="planche1" class="" width="900" height="1100" loading="lazy"><img src="img/c-planche2.webp" alt="Planche de mini-burgers, avocats farcis, poulet pané et frites" data-photo="planche2" class="" width="900" height="1100" loading="lazy"><img src="img/c-pizza.webp" alt="Pizza géante aux champignons découpée sur sa planche de bois" data-photo="pizza" class="" width="900" height="1100" loading="lazy"><img src="img/c-buffet2.webp" alt="Plats de crudités et d’œufs dressés pour le buffet" data-photo="buffet2" class="" width="900" height="1100" loading="lazy"><img src="img/c-fruits.webp" alt="Composition de fruits frais sculptés et verrines du buffet" data-photo="fruits" class="" width="900" height="1100" loading="lazy"><img src="img/c-verres.webp" alt="Deux cocktails de fruits sur le plateau du barman" data-photo="verres" class="" width="900" height="1100" loading="lazy"><video data-photo="planche2" data-film="planche-b" poster="img/v-planche-b.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
         <div class="panneaux">
         <section class="panneau" role="tabpanel" id="p-specialites" aria-labelledby="o-specialites" tabindex="0">
           <h3>Spécialités</h3>
@@ -182,6 +198,7 @@
   </section>
 
   <section class="lieu" id="lieu">
+    <div class="tour" id="tour" hidden><div class="vue3d"><canvas id="toile2" aria-hidden="true"></canvas><div class="notice" id="notice" aria-live="polite"></div><nav class="etapes" id="etapes" aria-label="Les cinq lieux"></nav></div></div>
     <div class="cadre">
       <div class="intro"><h2>Cinq endroits où s’installer</h2><p>Autour du bassin, sous les arbres ou côté pelouse.</p></div>
       <ul class="visite" id="visite">
@@ -195,6 +212,20 @@
   </section>
 
   <section class="evenements" id="evenements">
+    <div class="reveillon" id="reveillon">
+      <canvas id="feux" aria-hidden="true"></canvas>
+      <div class="cadre">
+        <p class="jour31" aria-hidden="true">31</p>
+        <div class="soiree">
+          <h2>Le réveillon du 31&nbsp;décembre</h2>
+          <p>Dès 21&nbsp;h : cirque, lanceurs de flammes, orchestre, humour avec Mister Koff et buffet à volonté. On danse jusqu’à l’aube.</p>
+          <dl class="rebours" id="rebours"><div><dd>–</dd><dt>jours</dt></div><div><dd>–</dd><dt>heures</dt></div><div><dd>–</dd><dt>minutes</dt></div><div><dd>–</dd><dt>secondes</dt></div></dl>
+          <ul class="pass"><li><span>Adulte</span> <b>50&nbsp;000</b></li><li><span>Enfant</span> <b>30&nbsp;000</b></li><li><span>Couple</span> <b>90&nbsp;000</b></li><li><span>Table de dix</span> <b>450&nbsp;000</b></li></ul>
+          <p class="places">Prix en francs CFA, places limitées. Infoline du réveillon : <a href="tel:+22676234001">+226&nbsp;76&nbsp;23&nbsp;40&nbsp;01</a></p>
+          <a class="btn plein" href="#reserver" data-reveillon>Réserver pour le 31</a>
+        </div>
+      </div>
+    </div>
     <div class="brunch">
       <div class="image" id="ouverture"><img src="img/buffet1.webp" alt="Bacs du buffet : riz, gratins, viandes et fruits" width="1004" height="908" loading="lazy" data-derive></div>
       <div class="texte">
@@ -219,7 +250,12 @@
   </section>
 
   <section class="avis" id="avis">
-    <div class="cadre">
+    <dl class="cadre chiffres">
+      <div><dd data-n="2.4" data-d="1" data-u=" M">2,4&nbsp;M</dd><dt>de vues pour une seule vidéo</dt></div>
+      <div><dd data-n="561800">561&nbsp;800</dd><dt>« J’aime » sur TikTok</dt></div>
+      <div><dd data-n="60100">60&nbsp;100</dd><dt>abonnés sur TikTok</dt></div>
+    </dl>
+    <div class="cadre temoin">
       <p class="note-g"><b data-compte="4.2">4,2</b><span>sur 5, d’après 484&nbsp;avis Google</span></p>
       <blockquote><p>«&nbsp;Cadre très chaleureux, calme et de la bonne bouffe.&nbsp;»</p><footer>Dieudonné Lankoande, sur Google</footer></blockquote>
       <a class="btn trait" href="https://maps.app.goo.gl/39vnD5vBFdR9zLdE8" target="_blank" rel="noopener noreferrer">Lire les avis sur Google</a>
@@ -240,6 +276,7 @@
           <div class="champ"><label for="nb">Nombre de personnes</label>
             <div class="pas"><button type="button" data-pas="-1" aria-label="Une personne de moins">−</button><input id="nb" name="nb" type="number" inputmode="numeric" min="1" max="200" value="2" required aria-describedby="nb-e"><button type="button" data-pas="1" aria-label="Une personne de plus">+</button></div><p class="err" id="nb-e"></p></div>
           <div class="champ"><label for="mot">Un mot pour l’équipe (facultatif)</label><input id="mot" name="mot" type="text" maxlength="200" placeholder="Anniversaire, allergie, près de l’eau…"></div>
+          <div class="ticket" id="ticket" aria-hidden="true"><img src="img/embleme.png" alt="" width="54" height="54"><p><b id="t-qui">Table pour 2</b><span id="t-quand"></span></p><strong id="t-heure">19&nbsp;h&nbsp;30</strong></div>
           <p class="astuce" id="astuce" aria-live="polite"></p>
           <button class="btn plein vert" type="submit">Envoyer sur WhatsApp</button>
           <p class="retour" id="retour" role="status"></p>

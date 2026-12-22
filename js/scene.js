@@ -13,7 +13,7 @@ in vec2 v; out vec4 o;
 uniform sampler2D iA, dA, mA;
 uniform vec2 uRes, uCam;
 uniform vec3 uFA;            // ratio de l'image, point de cadrage
-uniform float uT, uPA, uLit, uTW, uOuv, uPush;
+uniform float uT, uPA, uLit, uTW, uOuv, uPush, uTd;
 uniform int uSteps;
 uniform vec4 uRip[8];             // ondes : x, y, âge, force
 
@@ -107,7 +107,7 @@ vec3 scene(sampler2D I, sampler2D D, sampler2D M, vec3 F, vec2 s, float pr, floa
   vec3 col=textureLod(I,q,lod).rgb+spec;
   float L=lum(col);
 
-  if(ID==0||ID==5){ // guirlandes et lampes
+  if(ID==0||ID==5||ID==7){ // guirlandes et lampes
     vec3 bl=textureLod(I,q,lod+4.2).rgb, bl2=textureLod(I,q,lod+5.6).rgb;
     float hl=smoothstep(.6,.92,L);
     float tw=.55+.95*ns(q*vec2(190.,120.)+vec2(0.,uT*1.1));
@@ -163,20 +163,21 @@ vec3 scene(sampler2D I, sampler2D D, sampler2D M, vec3 F, vec2 s, float pr, floa
     col*=1.-om*.2*smoothstep(.2,.6,q.y);
     col=mix(col,pow(col,vec3(1.15))*vec3(1.12,.74,.46),.18+.62*pr);
   }
-  if(ID==1||ID==2||ID==4||ID==5){ // le mot géant, pris dans la profondeur du décor
-    float td=ID==1?(ar>1.?.13:.38):ID==2?.42:ID==4?.40:.72;
+  if(ID==1||ID==2||ID==4||ID>=5){ // le mot géant, pris dans la profondeur du décor
+    float td=ID==1?(ar>1.?.13:.38):ID==2?.42:ID==4?.40:ID==5?.72:uTd;
     vec2 bt=(proj(b,c,td*.8,push,m)-b)/sc, ts=s+bt+vec2((pr-.35)*.07,0.);
     float oc=smoothstep(td,td+.035,d), a=texture(M,ts).r, g=textureLod(M,ts,5.).r;
-    vec3 tc=ID==1?vec3(.06,.24,.16):ID==2?vec3(1.):ID==4?vec3(.70,.02,.09):vec3(1.,.93,1.);
+    vec3 tc=ID==1?vec3(.06,.24,.16):ID==2?vec3(1.):ID==4?vec3(.70,.02,.09):ID>=6?vec3(1.,.98,.90):vec3(1.,.93,1.);
     if(ID==2){ // reflet du mot dans l'eau
       float yb=.52; vec2 tr=vec2(ts.x+(q.x-.5)*0.+.012*sin(s.y*120.+uT*3.)*smoothstep(.5,.8,s.y)+(ns(vec2(s.x*20.,s.y*60.-uT*2.))-.5)*.03,2.*yb-ts.y);
       float re=textureLod(M,tr,1.5).r*smoothstep(yb,yb+.01,ts.y)*smoothstep(.95,.5,s.y);
       col=mix(col,vec3(.93,1.,1.),re*(1.-oc)*.5);
     }
     if(ID==5) col=col*(1.-min(1.,g*1.3)*.6*(1.-oc))+(g*.35+textureLod(M,ts,6.).r*.7)*vec3(.62,.16,1.)*(1.-oc*.6);
-    else col*=1.-g*.16*(1.-oc);
+    else col*=1.-g*(ID>=6?.38:.16)*(1.-oc);
     col=mix(col,tc,a*(1.-oc)*(ID==1?.93:.97));
   }
+  if(ID==7) col=col*1.12+lucioles(s,d,14.,.0045)*vec3(1.,.84,.4);
   if(ID==5){
     float vi=smoothstep(1.35,2.2,(col.b+.04)/(col.g+.04));
     col*=mix(1.,.86+.26*sin(uT*.6+q.x*4.),vi);
@@ -299,7 +300,7 @@ void main(){
   float ar=uRes.x/uRes.y; vec2 s=v, p=s; vec3 add=vec3(0.); vec3 bord=vec3(0.); float eau=0., bis=0., arete=0.; vec2 nb=vec2(0.); float ep=0.;
 
   kk=uMix;
-#if TR==0
+#if TR==0||TR==6
   { float th=(1.-textureLod(iF,vec2(s.x,1.-s.y),0.).a)*.62+fbm(s*vec2(ar,1.)*4.)*.38; kk=smoothstep(th,th+.3,uMix*1.32); bord=vec3(1.,.72,.3)*pow(4.*kk*(1.-kk),2.)*.16; }
 #endif
 #if TR==2||TR==4
@@ -393,7 +394,8 @@ void main(){
       if (!gl.getProgramParameter(Q.pg, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn(nom, Q.sh.map(c => gl.getShaderInfoLog(c)).join(' ')); throw new Error('effet ' + nom); }
       return (Q.ok = true);
     }
-    lancer('s:0'); lancer('f:-1');
+    const idS = i => defs[i].id === undefined ? i : defs[i].id, trS = i => defs[i].tr === undefined ? i : defs[i].tr;
+    lancer('s:' + idS(0)); lancer('f:-1');
     let P = null;
     const prendre = nom => { P = progs[nom]; gl.useProgram(P.pg); };
     const u = n => (n in P.loc ? P.loc[n] : (P.loc[n] = gl.getUniformLocation(P.pg, n)));
@@ -417,7 +419,7 @@ void main(){
     function demander(i) {
       if (!defs[i]) return Promise.resolve();
       if (S[i].etat) return S[i].p;
-      S[i].etat = 1; lancer('s:' + i); if (i) lancer('f:' + (i - 1)); if (defs[i].objet) lancer('p');
+      S[i].etat = 1; lancer('s:' + idS(i)); if (i) lancer('f:' + trS(i - 1)); if (defs[i].objet) lancer('p');
       if (defs[i].objet) charger(defs[i].objet).then(o => { pizza = tex(o, true); }).catch(() => {});
       S[i].p = Promise.all([charger(defs[i].photo), charger(defs[i].relief)]).then(([a, b]) => {
         S[i].ratio = a.naturalWidth / a.naturalHeight; S[i].img = tex(a, true); S[i].dep = tex(b, false); S[i].etat = 2;
@@ -467,17 +469,17 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
     }
 
-    const visible = i => S[i] && S[i].etat === 2 && prets('s:' + i);
+    const visible = i => S[i] && S[i].etat === 2 && prets('s:' + idS(i));
     function decor(n, i, e, p, push, tw) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, toiles[n].f); prendre('s:' + i);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, toiles[n].f); const id = idS(i); prendre('s:' + id);
       bind(0, S[i].img, 'iA'); bind(1, S[i].dep, 'dA'); bind(2, S[i].mot, 'mA');
       const c = H > W ? defs[i].portrait : defs[i].cadre;
       gl.uniform2f(u('uRes'), W, H); gl.uniform2f(u('uCam'), e.cx, e.cy); gl.uniform3f(u('uFA'), S[i].ratio, c[0], c[1]);
       gl.uniform1i(u('uSteps'), opts.pas); gl.uniform1f(u('uT'), e.t); gl.uniform1f(u('uPA'), p); gl.uniform1f(u('uPush'), push);
-      gl.uniform1f(u('uLit'), 1); gl.uniform1f(u('uOuv'), e.ouv); gl.uniform1f(u('uTW'), tw);
-      if (i === 2) { rip.fill(0); e.ondes.slice(-8).forEach((o, j) => rip.set([o.x, o.y, e.t - o.t, o.f], j * 4)); gl.uniform4fv(u('uRip[0]'), rip); }
+      gl.uniform1f(u('uLit'), 1); gl.uniform1f(u('uOuv'), e.ouv); gl.uniform1f(u('uTW'), tw); gl.uniform1f(u('uTd'), defs[i].td || .3);
+      if (id === 2) { rip.fill(0); e.ondes.slice(-8).forEach((o, j) => rip.set([o.x, o.y, e.t - o.t, o.f], j * 4)); gl.uniform4fv(u('uRip[0]'), rip); }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (i === 3 && e.pizza && pizza && prets('p')) dessinerPizza(e, e.pizza);
+      if (id === 3 && e.pizza && pizza && prets('p')) dessinerPizza(e, e.pizza);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, toiles[n].t); gl.generateMipmap(gl.TEXTURE_2D);
     }
     function dessiner(e) {
@@ -485,7 +487,7 @@ void main(){
       if (!prets('f:-1')) return false;
       if (!visible(a)) return false;
       if (tr >= 0 && (!visible(b) || !prets('f:' + tr))) { tr = -1; mix = 0; }
-      if (mix < .999) decor(0, a, e, e.p, e.p * .16 + (tr === 0 ? mix * mix * 1.15 : tr === 4 ? mix * .35 : tr >= 0 ? mix * .2 : 0) + (a ? 0 : .42 * (1 - e.ouv) * (1 - e.ouv)), .35);
+      if (mix < .999) decor(0, a, e, e.p, e.p * .16 + (tr === 0 || tr === 6 ? mix * mix * 1.15 : tr === 4 ? mix * .35 : tr >= 0 ? mix * .2 : 0) + (idS(a) ? 0 : .42 * (1 - e.ouv) * (1 - e.ouv)), .35);
       if (mix > .001) decor(1, b, e, 0, -.045 * (1 - mix), mix * .35);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); prendre('f:' + tr); bind(0, toiles[0].t, 'iF'); bind(1, toiles[1].t, 'iG');
       gl.uniform2f(u('uRes'), W, H); gl.uniform1f(u('uT'), e.t); gl.uniform1f(u('uK'), e.k); gl.uniform1f(u('uMix'), mix); gl.uniform1f(u('uVel'), e.vel); gl.uniform1f(u('uFlou'), e.flou); gl.uniform1f(u('uScrim'), e.voile); gl.uniform1f(u('uHalo'), e.halo);
