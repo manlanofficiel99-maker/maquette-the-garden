@@ -132,6 +132,7 @@
     });
   }
   if (window.JardinScene) demarrerScene();
+  if (window.JardinSections) try { window.JardinSections({ calme, decouper }); } catch (err) { console.error(err); }
 
   /* ---------- Menu ---------- */
   const tete = $('#tete'), burger = $('#burger'), menu = $('#menu');
@@ -145,7 +146,7 @@
   tete.addEventListener('focusout', e => { if (racine.classList.contains('menu-ouvert') && e.relatedTarget && !tete.contains(e.relatedTarget)) ouvrir(false); });
   matchMedia('(min-width:1081px)').addEventListener('change', () => ouvrir(false));
 
-  const zones = [['#journee', '#matin'], ['#chef', ''], ['#carte', '#carte'], ['#lieu', '#lieu'], ['#evenements', '#evenements'], ['#avis', ''], ['#reserver', '#infos']];
+  const zones = [['#journee', '#matin'], ['#chef', ''], ['#carte', '#carte'], ['#lieu', '#lieu'], ['#evenements', '#evenements'], ['#avis', ''], ['#infos', '#infos']];
   const derive = $$('[data-derive]');
   function defilement() {
     const y = innerHeight * .4; let h = '';
@@ -173,12 +174,10 @@
     });
   }
 
-  const ouverture = $('#ouverture'), enseigne = $$('#enseigne span');
+  const enseigne = $$('#enseigne span');
   function scenographie() {
     tirerRideau(); jouerChef();
     if (calme.matches) return;
-    const r = ouverture.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < innerHeight) { const k = 1 - borne((innerHeight * .95 - r.top) / (innerHeight * .75), 0, 1); ouverture.style.clipPath = `inset(${(k * 16).toFixed(2)}% ${(k * 24).toFixed(2)}% round ${(k * 260).toFixed(0)}px)`; }
     const e = enseigne[0].parentElement.getBoundingClientRect(), q = borne((innerHeight - e.top) / Math.max(e.height * 1.1, 1), 0, 1);
     enseigne.forEach((l, i) => l.classList.toggle('allume', q > (i + 1) / (enseigne.length + 1)));
   }
@@ -191,45 +190,29 @@
     z.addEventListener('pointerleave', () => ['--rx', '--ry', '--dx', '--dy'].forEach(p => z.style.removeProperty(p)));
   });
 
-  /* ---------- Carte ---------- */
-  const onglets = $$('[role=tab]');
-  $$('.panneau').forEach(p => $$('li', p).forEach((l, i) => l.style.setProperty('--n', i)));
-  function choisir(o, focus) {
-    onglets.forEach(b => { const s = b === o; b.setAttribute('aria-selected', s); b.tabIndex = s ? 0 : -1; $('#' + b.getAttribute('aria-controls')).classList.toggle('vue', s); });
-    $$('#photos [data-photo]').forEach(i => i.classList.toggle('vue', i.dataset.photo === o.dataset.photo));
-    document.dispatchEvent(new Event('rubrique'));
-    if (focus) o.focus({ preventScroll: true });
-    const l = o.parentElement; if (l.scrollWidth > l.clientWidth) l.scrollTo({ left: o.offsetLeft - l.clientWidth / 2 + o.offsetWidth / 2, behavior: calme.matches ? 'auto' : 'smooth' });
-  }
-  onglets.forEach((o, i) => {
-    o.addEventListener('click', () => choisir(o));
-    o.addEventListener('keydown', e => { const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: onglets.length - 1 }[e.key]; if (k === undefined) return; e.preventDefault(); choisir(onglets[(k + onglets.length) % onglets.length], true); });
-  });
-  choisir(onglets[0]);
-
   /* ---------- Visite ---------- */
   const pieces = $$('#visite li');
   const entrer = li => pieces.forEach(p => { const o = p === li; p.classList.toggle('ouvert', o); $('button', p).setAttribute('aria-expanded', o); });
   pieces.forEach(li => { $('button', li).addEventListener('click', () => entrer(li)); li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && innerWidth > 800) entrer(li); }); });
 
   /* ---------- Apparitions ---------- */
-  $$('.intro h2,.brunch h2,.fetes h2,.deux h2,.recit h2,.soiree h2,blockquote p').forEach(decouper);
-  const cibles = $$('.intro,.onglets,.table,.visite,.brunch .texte,.fetes>*,.temoin>*,.chiffres>*,.deux>*,.soiree>*');
+  $$('.intro h2,.brunch h2,.fetes h2,.deux h2,.arrivee h2,.recit h2,.soiree h2,blockquote p').forEach(decouper);
+  const cibles = $$('.intro,.visite,.fetes>*,.temoin>*,.chiffres>*,.deux>*,.soiree>*,.arrivee,.fiche');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     cibles.forEach(c => { c.classList.add('montre'); io.observe(c); });
   }
 
   /* ---------- Vidéos : chargées et lues seulement quand on les voit ---------- */
-  const films = $$('video[data-film]'), pause = $('#pause'); let arret = calme.matches;
+  const films = $$('video[data-film]'), pauses = $$('[data-pause]'); let arret = calme.matches;
   const lire = v => { if (arret || !v._vu || (v.dataset.photo && !v.classList.contains('vue'))) v.pause(); else { if (!v.src) v.src = 'video/' + v.dataset.film + '.mp4'; const p = v.play(); if (p) p.catch(() => {}); } };
   if ('IntersectionObserver' in window) {
     const oeil = new IntersectionObserver(es => es.forEach(e => { e.target._vu = e.isIntersecting; lire(e.target); }), { rootMargin: '40% 0px' });
     films.forEach(v => { v.muted = true; oeil.observe(v); });
   }
   document.addEventListener('rubrique', () => films.forEach(lire));
-  const etatPause = () => { pause.textContent = arret ? 'Lire les vidéos' : 'Mettre en pause'; pause.setAttribute('aria-pressed', arret); };
-  pause.addEventListener('click', () => { arret = !arret; etatPause(); films.forEach(lire); }); etatPause();
+  const etatPause = () => pauses.forEach(p => { p.textContent = arret ? 'Lire les vidéos' : 'Mettre en pause'; p.setAttribute('aria-pressed', arret); });
+  pauses.forEach(p => p.addEventListener('click', () => { arret = !arret; etatPause(); films.forEach(lire); })); etatPause();
 
   /* ---------- Le Roi : la vidéo grandit jusqu'à remplir l'écran ---------- */
   const chef = $('#chef'), plateau = $('.plateau', chef), [f1, f3, f2] = $$('.film', chef), roi = $$('.roi span', chef), recit = $('.recit', chef);
@@ -244,48 +227,6 @@
     }
     roi.forEach((m, n) => { m.style.transform = `translateX(${((n ? 1 : -1) * lisse(.02, .5, p) * 60).toFixed(1)}vw)`; });
     const vu = p > (large ? .5 : .3); recit.classList.toggle('vu', vu); plateau.classList.toggle('complet', vu);
-  }
-
-  /* ---------- Le tour des lieux, en relief ---------- */
-  const tour = $('#tour');
-  function visiter3D() {
-    const T = $('#toile2'), lieuxLi = $$('#visite li'), noms = ['terrasse', 'salle2', 'salon', 'billard', 'avion'], n = noms.length;
-    const reg = { terrasse: [[.5, .55], [.42, .6], .86], salle2: [[.5, .62], [.5, .6], .16], salon: [[.5, .5], [.45, .5], .42], billard: [[.5, .55], [.45, .55], .52], avion: [[.5, .62], [.6, .6], .66] };
-    const D = noms.map(x => ({ photo: `img/l-${x}${petit ? '-m' : ''}.webp`, relief: `img/l-${x}-relief.webp`, cadre: reg[x][0], portrait: reg[x][1], td: reg[x][2], id: x === 'salon' ? 7 : 6, tr: 6 }));
-    const mots = [['TERRASSE', .86, .3, .41, .26], ['FEUILLAGE', .84, .3, .37, .25], ['LUCIOLES', .86, .3, .36, .24], ['BILLARD', .8, .32, .42, .27], ['DÉCOLLAGE', .86, .3, .40, .26]];
-    let M = null; tour.hidden = false; racine.classList.add('tour3d');
-    const abandon = () => { M = null; tour.hidden = true; racine.classList.remove('tour3d'); };
-    try { M = window.JardinScene.creer(T, D, { dprMax: petit ? 1.5 : 1.4, pas: petit ? 11 : 16 }); } catch (err) { M = null; }
-    if (!M) return abandon();
-    const notice = $('#notice'), etapes = $('#etapes');
-    const pas = () => (tour.offsetHeight - innerHeight) / (n - .5);
-    const boutons = lieuxLi.map((li, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = ['Terrasse', 'Salle', 'Salons', 'Billard', 'Avion'][i]; b.addEventListener('click', () => scrollTo({ top: tour.getBoundingClientRect().top + scrollY + pas() * (i + .06), behavior: 'smooth' })); etapes.append(b); return b; });
-    const textes = lieuxLi.map(li => [$('.legende b', li).textContent, $('.legende span', li).textContent]);
-    let actif = -1, val = null, av = 0, t = 0, vivant = false, b = 0, mx = 0, my = 0, cx = 0, cy = 0, vit = 0;
-    const ecrire = i => { if (i === actif) return; actif = i; notice.classList.remove('vu'); boutons.forEach((x, j) => { if (j === i) x.setAttribute('aria-current', 'step'); else x.removeAttribute('aria-current'); }); if (i < 0) return;
-      const h = document.createElement('h3'), p = document.createElement('p'); h.textContent = textes[i][0]; p.textContent = textes[i][1]; notice.replaceChildren(h, p); decouper(h); void notice.offsetWidth; notice.classList.add('vu'); };
-    const dessinMots = () => { if (M) mots.forEach((m, i) => motCanvas(9, M, T, m, i)); };
-    function image(now) {
-      b = 0; if (!M) return; const dt = Math.min(.1, (now - av) / 1000 || .016); av = now; t += dt;
-      const c = borne(-tour.getBoundingClientRect().top / pas(), 0, n - .5), pre = val; val = val === null || Math.abs(c - val) > 1.6 ? c : val + (c - val) * (1 - Math.exp(-dt * 7)); vit += ((pre === null ? 0 : (val - pre) / dt) - vit) * .2;
-      cx += (mx - cx) * (1 - Math.exp(-dt * 3)); cy += (my - cy) * (1 - Math.exp(-dt * 3));
-      const a = Math.min(Math.floor(val), n - 1), f = val - a, k = a === n - 1 ? 0 : borne((f - .4) / .6, 0, 1), o = Math.sin(Math.PI * k), nuit = i => (i === 2 ? 1 : .22);
-      try { M.dessiner({ a, tr: k > 0 ? 6 : -1, k, mix: lisse(0, 1, k), p: borne(f / .7, 0, 1), t, ouv: 1, cx: cx + .5 * Math.sin(t * .24), cy: cy + .4 * Math.sin(t * .18), pizza: null, vel: vit, flou: .13 * o * o, halo: nuit(a) + (nuit(a + 1) - nuit(a)) * k, voile: .95 * (1 - .5 * o), ondes: [] }); } catch (err) { return abandon(); }
-      ecrire(f > .52 && f < .82 && a < n - 1 ? -1 : f >= .82 ? Math.min(a + 1, n - 1) : a);
-      if (vivant) b = requestAnimationFrame(image);
-    }
-    const lancer = () => { if (vivant && !b) { av = performance.now(); b = requestAnimationFrame(image); } };
-    new IntersectionObserver(e => { vivant = e[0].isIntersecting; lancer(); }).observe(tour);
-    T.addEventListener('webglcontextlost', e => { e.preventDefault(); abandon(); });
-    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = borne(e.clientX / innerWidth * 2 - 1, -1, 1); my = borne(e.clientY / innerHeight * 2 - 1, -1, 1); } }, { passive: true });
-    let rt = 0; new ResizeObserver(() => { if (!M) return; M.taille(); clearTimeout(rt); rt = setTimeout(dessinMots, 120); }).observe(T);
-    M.taille(); dessinMots();
-    D.reduce((p, _, i) => p.then(() => M && M.demander(i)), Promise.resolve()).catch(abandon);
-  }
-  if (racine.classList.contains('gl') && !calme.matches) {
-    // la place est réservée tout de suite, le moteur ne démarre qu'à l'approche
-    tour.hidden = false; racine.classList.add('tour3d');
-    const guet = new IntersectionObserver(e => { if (e[0].isIntersecting) { guet.disconnect(); visiter3D(); } }, { rootMargin: '180% 0px' }); guet.observe(tour);
   }
 
   /* ---------- Réveillon : compte à rebours et feux d'artifice ---------- */
@@ -317,12 +258,12 @@
     $$('[data-n]').forEach(e => compteur.observe(e));
   }
 
-  $$('[data-onglet]').forEach(l => l.addEventListener('click', () => choisir($('#o-' + l.dataset.onglet))));
-
   /* ---------- Ouvert ou fermé : heure de Ouagadougou (UTC) ---------- */
   const n = new Date(), j = n.getUTCDay(), hm = n.getUTCHours() + n.getUTCMinutes() / 60, ferme = [5, 6, 0].includes(j) ? 24 : 23, ouvert = hm >= 6 && hm < ferme;
   const etat = $('#etat'); etat.classList.toggle('ferme', !ouvert);
   $('span', etat).textContent = ouvert ? `Ouvert maintenant, jusqu’à ${ferme === 24 ? 'minuit' : '23 h'}` : hm < 6 ? 'Fermé, ouvre à 6 h' : 'Fermé, ouvre demain à 6 h';
+  $('#maintenant').textContent = ouvert ? `Ouvert, jusqu’à ${ferme === 24 ? 'minuit' : '23 h'}` : hm < 6 ? 'Fermé, ouvre à 6 h' : 'Fermé, ouvre demain à 6 h';
+  $('#arc').setAttribute('stroke-dasharray', `${ferme - 6} 24`); $('#arc').setAttribute('stroke-dashoffset', '-6'); $('#aiguille').setAttribute('transform', `rotate(${(hm * 15 + 180).toFixed(1)} 100 100)`);
   $$('tr[data-j]').forEach(r => r.classList.toggle('jour', r.dataset.j.split(' ').includes(String(j))));
 
   /* ---------- Réservation ---------- */

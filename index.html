@@ -15,9 +15,11 @@
 <meta property="og:locale" content="fr_FR">
 <link rel="icon" href="img/embleme.png">
 <link rel="preload" href="fonts/tenor.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=5">
-<script src="js/scene.js?v=5" defer></script>
-<script src="js/main.js?v=5" defer></script>
+<link rel="stylesheet" href="css/style.css?v=6">
+<script src="js/scene.js?v=6" defer></script>
+<script src="js/plan.js?v=6" defer></script>
+<script src="js/sections.js?v=6" defer></script>
+<script src="js/main.js?v=6" defer></script>
 </head>
 <body>
 <a class="saut" href="#carte">Aller au contenu</a>
@@ -87,126 +89,135 @@
         <h2 id="chef-t">Ici, on l’appelle le Roi.</h2>
         <p>Le chef Pascal signe la planche Fiesta : 90&nbsp;000&nbsp;FCFA pour dix à douze personnes, gâteau offert.</p>
         <dl class="mesures"><div><dt>de long</dt><dd>1,5&nbsp;m</dd></div><div><dt>de viande</dt><dd>10&nbsp;kg</dd></div><div><dt>de vues sur TikTok</dt><dd>2,4&nbsp;M</dd></div></dl>
-        <a class="btn plein" href="#carte" data-onglet="planches">Voir les planches</a>
+        <a class="btn plein" href="#p-planches">Voir les planches</a>
       </div>
-      <button class="pause" id="pause" type="button" aria-pressed="false">Mettre en pause</button>
+      <button class="pause" data-pause type="button" aria-pressed="false">Mettre en pause</button>
     </div>
   </section>
 
-  <section class="carte" id="carte">
+  <section class="carte" id="carte" data-r="specialites">
+    <div class="couleurs" aria-hidden="true"><div><i class="k-specialites"></i><i class="k-grillades"></i><i class="k-planches"></i><i class="k-pizzas"></i><i class="k-entrees"></i><i class="k-desserts"></i><i class="k-bar"></i></div></div>
     <div class="feuilles haut" aria-hidden="true"><img class="f0" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"><img class="f1" src="img/feuille-b.webp" alt="" width="900" height="1020" loading="lazy"><img class="f2" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"><img class="f3" src="img/feuille-b.webp" alt="" width="900" height="1020" loading="lazy"><img class="f4" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"><img class="f5" src="img/feuille-b.webp" alt="" width="900" height="1020" loading="lazy"><img class="f6" src="img/feuille-a.webp" alt="" width="900" height="1020" loading="lazy"></div>
     <div class="cadre">
       <div class="intro"><h2>La carte</h2><p>Le Burkina d’abord, le reste du monde ensuite. Prix en francs CFA.</p></div>
-      <div class="onglets" role="tablist" aria-label="Rubriques de la carte"><button type="button" role="tab" id="o-specialites" aria-controls="p-specialites" aria-selected="true" data-photo="cheffe">Spécialités</button><button type="button" role="tab" id="o-grillades" aria-controls="p-grillades" aria-selected="false" tabindex="-1" data-photo="planche1">Viandes et poissons</button><button type="button" role="tab" id="o-planches" aria-controls="p-planches" aria-selected="false" tabindex="-1" data-photo="planche2">À partager</button><button type="button" role="tab" id="o-pizzas" aria-controls="p-pizzas" aria-selected="false" tabindex="-1" data-photo="pizza">Pizzas</button><button type="button" role="tab" id="o-entrees" aria-controls="p-entrees" aria-selected="false" tabindex="-1" data-photo="buffet2">Entrées</button><button type="button" role="tab" id="o-desserts" aria-controls="p-desserts" aria-selected="false" tabindex="-1" data-photo="fruits">Desserts</button><button type="button" role="tab" id="o-bar" aria-controls="p-bar" aria-selected="false" tabindex="-1" data-photo="verres">Bar</button></div>
-      <div class="table">
-        <div class="photos" id="photos" data-relief><img src="img/c-cheffe.webp" alt="Cuisinier du Garden en toque et tablier de tissu wax devant le buffet" data-photo="cheffe" class="vue" width="900" height="1100" loading="lazy"><img src="img/c-planche1.webp" alt="Longue planche de viandes grillées entourée de garnitures" data-photo="planche1" class="" width="900" height="1100" loading="lazy"><img src="img/c-planche2.webp" alt="Planche de mini-burgers, avocats farcis, poulet pané et frites" data-photo="planche2" class="" width="900" height="1100" loading="lazy"><img src="img/c-pizza.webp" alt="Pizza géante aux champignons découpée sur sa planche de bois" data-photo="pizza" class="" width="900" height="1100" loading="lazy"><img src="img/c-buffet2.webp" alt="Plats de crudités et d’œufs dressés pour le buffet" data-photo="buffet2" class="" width="900" height="1100" loading="lazy"><img src="img/c-fruits.webp" alt="Composition de fruits frais sculptés et verrines du buffet" data-photo="fruits" class="" width="900" height="1100" loading="lazy"><img src="img/c-verres.webp" alt="Deux cocktails de fruits sur le plateau du barman" data-photo="verres" class="" width="900" height="1100" loading="lazy"><video data-photo="planche2" data-film="planche-b" poster="img/v-planche-b.webp" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video></div>
-        <div class="panneaux">
-        <section class="panneau" role="tabpanel" id="p-specialites" aria-labelledby="o-specialites" tabindex="0">
-          <h3>Spécialités</h3>
-          <ul>
-            <li><div><b>Souris d’agneau confite du Garden</b><span>Purée de patate douce ou jardinière de légumes</span></div><strong>10 000</strong></li>
-            <li><div><b>Queue de bœuf braisée</b><span>Sauce aux champignons, haricots verts</span></div><strong>10 000</strong></li>
-            <li><div><b>Entrecôte de bœuf grillée</b><span>Beurre maître d’hôtel</span></div><strong>10 500</strong></li>
-            <li><div><b>Magret de canard aux fruits exotiques</b> <em>Nouveau</em><span>Papaye, mangue, kiwi, abricot</span></div><strong>14 000</strong></li>
-            <li><div><b>Tataki de zébu</b> <em>Nouveau</em><span>Marinade ail, gingembre, citron, soja</span></div><strong>9 000</strong></li>
-            <li><div><b>Sauce feuilles pistache</b> <em>Nouveau</em><span>Viande et poisson fumé, ou végétarienne</span></div><strong>7 000</strong></li>
-            <li><div><b>Choucouya de fruits de mer</b><span>Crabes, gambas, capitaine, calamar</span></div><strong>25 000</strong></li>
-            <li><div><b>Choucouya de poulet</b></div><strong>9 000</strong></li>
-          </ul><p class="note">Servies avec garniture.</p>
-        </section>
-        <section class="panneau" role="tabpanel" id="p-grillades" aria-labelledby="o-grillades" tabindex="0">
-          <h3>Viandes et poissons</h3>
-          <ul>
-            <li><div><b>Pintade au soumbala</b></div><strong>9 000</strong></li>
-            <li><div><b>Poulet du pays</b></div><strong>8 500</strong></li>
-            <li><div><b>Jarret de bœuf à la Guinness</b></div><strong>8 500</strong></li>
-            <li><div><b>Gigot d’agneau à l’étouffé</b></div><strong>9 000</strong></li>
-            <li><div><b>Pavé de capitaine au beurre blanc</b></div><strong>9 000</strong></li>
-            <li><div><b>Carpe braisée</b></div><strong>7 000</strong></li>
-            <li><div><b>Brochette capitaine et gambas</b></div><strong>15 000</strong></li>
-            <li><div><b>Mélimélo de capitaine aux légumes</b> <em>Nouveau</em><span>Carotte, courgette, poivron</span></div><strong>10 000</strong></li>
-          </ul><p class="note">Au choix : alocos, attiéké, riz, frites d’igname et de patate douce, djenkoumé, akassa…</p>
-        </section>
-        <section class="panneau" role="tabpanel" id="p-planches" aria-labelledby="o-planches" tabindex="0">
-          <h3>À partager</h3>
-          <ul>
-            <li><div><b>La planche Fiesta</b> <em>Nouveau</em><span>10 à 12 personnes. 1,5 m de long, 10 kg de viande, un gâteau offert</span></div><strong>90 000</strong></li>
-            <li><div><b>La planche Holydays XXL</b> <em>Nouveau</em><span>3 à 4 personnes. Poulet pané, gigot, steak à cheval, mini-burgers</span></div><strong>25 000</strong></li>
-            <li><div><b>La planche de la Victoire</b><span>3 à 4 personnes. Brochettes, choucouya de poulet, alocos</span></div><strong>25 000</strong></li>
-            <li><div><b>La planche du pêcheur</b><span>Calamar, capitaine, gambas à l’ail, sole braisée</span></div><strong>25 000</strong></li>
-            <li><div><b>La planche d’Ève</b><span>3 à 4 personnes. Nems, poulet grillé, alocos</span></div><strong>20 000</strong></li>
-            <li><div><b>Meat lover</b><span>Côte de bœuf, poulet du pays, saucisses, gratin</span></div><strong>20 000</strong></li>
-            <li><div><b>Mixed grill du Garden</b><span>Brochettes de bœuf, confit de poulet, merguez</span></div><strong>17 500</strong></li>
-          </ul><p class="note">La Fiesta se commande 24 heures à l’avance.</p>
-        </section>
-        <section class="panneau" role="tabpanel" id="p-pizzas" aria-labelledby="o-pizzas" tabindex="0">
-          <h3>Pizzas</h3>
-          <ul>
-            <li><div><b>Gigantesca Sahélienne</b><span>Bœuf épicé, poulet rôti, saucisse piquante</span></div><strong>17 500</strong></li>
-            <li><div><b>Gigantesca Italienne</b><span>Champignons, frites cheddar, jambon mozzarella</span></div><strong>17 500</strong></li>
-            <li><div><b>Gigantesca Végétarienne</b><span>Légumes rôtis, câpres, petits pois, olives</span></div><strong>17 500</strong></li>
-            <li><div><b>Intégration</b><span>Blanc de poulet, jambon, pommes de terre, crème</span></div><strong>8 000</strong></li>
-            <li><div><b>Tropicana</b> <em>Nouveau</em><span>Ananas, maïs doux, poulet relevé, poivron</span></div><strong>8 000</strong></li>
-            <li><div><b>Océane</b><span>Crevettes, calamars, moules</span></div><strong>10 000</strong></li>
-            <li><div><b>Végétarienne du Garden</b><span>Aubergine, courgette, poivron, olives</span></div><strong>6 000</strong></li>
-            <li><div><b>Margherita</b><span>Tomate, fromage, origan</span></div><strong>5 000</strong></li>
-          </ul><p class="note">La Gigantesca mesure 60 cm, pour 4 ou 5 personnes.</p>
-        </section>
-        <section class="panneau" role="tabpanel" id="p-entrees" aria-labelledby="o-entrees" tabindex="0">
-          <h3>Entrées</h3>
-          <ul>
-            <li><div><b>Rosace de gambas</b> <em>Nouveau</em><span>Gambas panées au coco râpé, betterave, concombre</span></div><strong>10 000</strong></li>
-            <li><div><b>Salade gourmande du Garden</b><span>Saumon fumé, œufs de caille, pommes de terre</span></div><strong>9 000</strong></li>
-            <li><div><b>Assiette de capitaine fumé</b></div><strong>9 000</strong></li>
-            <li><div><b>Tartare d’avocat aux crevettes</b></div><strong>8 000</strong></li>
-            <li><div><b>Beignets de calamars croustillants</b> <em>Nouveau</em></div><strong>8 000</strong></li>
-            <li><div><b>Salade aux blancs de poulet</b><span>Laitue, croûtons, poulet à l’ail</span></div><strong>5 000</strong></li>
-            <li><div><b>Consommé de poulet au maïs doux</b></div><strong>4 000</strong></li>
-            <li><div><b>Velouté de carottes</b></div><strong>4 000</strong></li>
-          </ul>
-        </section>
-        <section class="panneau" role="tabpanel" id="p-desserts" aria-labelledby="o-desserts" tabindex="0">
-          <h3>Desserts</h3>
-          <ul>
-            <li><div><b>Fondant tiède au chocolat</b><span>Cœur coulant, boule de glace vanille</span></div><strong>3 500</strong></li>
-            <li><div><b>Crêpes tagliatelles</b><span>Glace vanille et chocolat fondu</span></div><strong>4 000</strong></li>
-            <li><div><b>Mousse au chocolat</b><span>Parfumée au zeste de citron vert</span></div><strong>3 500</strong></li>
-            <li><div><b>Bavarois au citron</b></div><strong>3 500</strong></li>
-            <li><div><b>Panacotta aux fruits</b> <em>Nouveau</em></div><strong>3 500</strong></li>
-            <li><div><b>Pain perdu</b><span>Doré au four</span></div><strong>3 500</strong></li>
-            <li><div><b>Tiramisu</b><span>Mascarpone, génoise, boudoirs et cacao</span></div><strong>3 000</strong></li>
-            <li><div><b>Salade de fruits</b></div><strong>2 500</strong></li>
-          </ul>
-        </section>
-        <section class="panneau" role="tabpanel" id="p-bar" aria-labelledby="o-bar" tabindex="0">
-          <h3>Bar</h3>
-          <ul>
-            <li><div><b>Garden Show</b><span>Cointreau, rhum blanc, gingembre, citron, grenadine</span></div><strong>5 000</strong></li>
-            <li><div><b>100 % Garçon</b><span>Passion, gingembre, girofle, rhum, vanille</span></div><strong>5 000</strong></li>
-            <li><div><b>Mojito Passion</b><span>Menthe, jus de passion, deux rhums</span></div><strong>5 000</strong></li>
-            <li><div><b>Spécial Garden</b><span>Sans alcool. Ananas, orange, crème, menthe glacée</span></div><strong>4 000</strong></li>
-            <li><div><b>Love Africa</b><span>Sans alcool. Ananas, banane, vanille, fraise, lait</span></div><strong>4 000</strong></li>
-            <li><div><b>Sankara</b><span>Sans alcool. Passion, vanille, miel, lait frais</span></div><strong>4 000</strong></li>
-            <li><div><b>Bissap, gingembre ou pain de singe</b></div><strong>1 000</strong></li>
-            <li><div><b>Pression Castel</b><span>50 cl</span></div><strong>2 000</strong></li>
-          </ul><p class="note">L’abus d’alcool est dangereux pour la santé.</p>
-        </section>
-        </div>
-      </div>
-      <p class="toute"><a class="btn trait sombre" href="https://heyzine.com/flip-book/3ede3f5c6d.html" target="_blank" rel="noopener noreferrer">Feuilleter la carte complète</a></p>
     </div>
+    <nav class="rubriques" id="rubriques" aria-label="Rubriques de la carte"><a href="#p-specialites">Spécialités</a><a href="#p-grillades">Viandes et poissons</a><a href="#p-planches">À partager</a><a href="#p-pizzas">Pizzas</a><a href="#p-entrees">Entrées</a><a href="#p-desserts">Desserts</a><a href="#p-bar">Bar</a></nav>
+    <div class="service" id="service">
+      <div class="tournant"><div class="roue" id="roue"><span class="bois" aria-hidden="true"></span><div class="assiette"><div><img src="img/c-cheffe.webp" alt="Cuisinier du Garden en toque et tablier de tissu wax devant le buffet" width="900" height="1100" loading="lazy"></div></div><div class="assiette"><div><img src="img/c-planche1.webp" alt="Longue planche de viandes grillées entourée de garnitures" width="900" height="1100" loading="lazy"></div></div><div class="assiette"><div><video data-photo="planches" data-film="planche-b" poster="img/v-planche-b.webp" muted loop playsinline preload="none" aria-label="Planche de mini-burgers, avocats farcis, poulet pané et frites"></video></div></div><div class="assiette"><div><img src="img/c-pizza.webp" alt="Pizza géante aux champignons découpée sur sa planche de bois" width="900" height="1100" loading="lazy"></div></div><div class="assiette"><div><img src="img/c-buffet2.webp" alt="Plats de crudités et d’œufs dressés pour le buffet" width="900" height="1100" loading="lazy"></div></div><div class="assiette"><div><img src="img/c-fruits.webp" alt="Composition de fruits frais sculptés et verrines du buffet" width="900" height="1100" loading="lazy"></div></div><div class="assiette"><div><img src="img/c-verres.webp" alt="Deux cocktails de fruits sur le plateau du barman" width="900" height="1100" loading="lazy"></div></div></div></div>
+      <div class="menu">
+          <section class="panneau" id="p-specialites" data-r="specialites">
+            <h3>Spécialités</h3>
+            <ul>
+              <li><div><b>Souris d’agneau confite du Garden</b><span>Purée de patate douce ou jardinière de légumes</span></div><i></i><strong>10 000</strong></li>
+              <li><div><b>Queue de bœuf braisée</b><span>Sauce aux champignons, haricots verts</span></div><i></i><strong>10 000</strong></li>
+              <li><div><b>Entrecôte de bœuf grillée</b><span>Beurre maître d’hôtel</span></div><i></i><strong>10 500</strong></li>
+              <li><div><b>Magret de canard aux fruits exotiques</b> <em>Nouveau</em><span>Papaye, mangue, kiwi, abricot</span></div><i></i><strong>14 000</strong></li>
+              <li><div><b>Tataki de zébu</b> <em>Nouveau</em><span>Marinade ail, gingembre, citron, soja</span></div><i></i><strong>9 000</strong></li>
+              <li><div><b>Sauce feuilles pistache</b> <em>Nouveau</em><span>Viande et poisson fumé, ou végétarienne</span></div><i></i><strong>7 000</strong></li>
+              <li><div><b>Choucouya de fruits de mer</b><span>Crabes, gambas, capitaine, calamar</span></div><i></i><strong>25 000</strong></li>
+              <li><div><b>Choucouya de poulet</b></div><i></i><strong>9 000</strong></li>
+            </ul><p class="note">Servies avec garniture.</p>
+          </section>
+          <section class="panneau" id="p-grillades" data-r="grillades">
+            <h3>Viandes et poissons</h3>
+            <ul>
+              <li><div><b>Pintade au soumbala</b></div><i></i><strong>9 000</strong></li>
+              <li><div><b>Poulet du pays</b></div><i></i><strong>8 500</strong></li>
+              <li><div><b>Jarret de bœuf à la Guinness</b></div><i></i><strong>8 500</strong></li>
+              <li><div><b>Gigot d’agneau à l’étouffé</b></div><i></i><strong>9 000</strong></li>
+              <li><div><b>Pavé de capitaine au beurre blanc</b></div><i></i><strong>9 000</strong></li>
+              <li><div><b>Carpe braisée</b></div><i></i><strong>7 000</strong></li>
+              <li><div><b>Brochette capitaine et gambas</b></div><i></i><strong>15 000</strong></li>
+              <li><div><b>Mélimélo de capitaine aux légumes</b> <em>Nouveau</em><span>Carotte, courgette, poivron</span></div><i></i><strong>10 000</strong></li>
+            </ul><p class="note">Au choix : alocos, attiéké, riz, frites d’igname et de patate douce, djenkoumé, akassa…</p>
+          </section>
+          <section class="panneau" id="p-planches" data-r="planches">
+            <h3>À partager</h3>
+            <ul>
+              <li><div><b>La planche Fiesta</b> <em>Nouveau</em><span>10 à 12 personnes. 1,5 m de long, 10 kg de viande, un gâteau offert</span></div><i></i><strong>90 000</strong></li>
+              <li><div><b>La planche Holydays XXL</b> <em>Nouveau</em><span>3 à 4 personnes. Poulet pané, gigot, steak à cheval, mini-burgers</span></div><i></i><strong>25 000</strong></li>
+              <li><div><b>La planche de la Victoire</b><span>3 à 4 personnes. Brochettes, choucouya de poulet, alocos</span></div><i></i><strong>25 000</strong></li>
+              <li><div><b>La planche du pêcheur</b><span>Calamar, capitaine, gambas à l’ail, sole braisée</span></div><i></i><strong>25 000</strong></li>
+              <li><div><b>La planche d’Ève</b><span>3 à 4 personnes. Nems, poulet grillé, alocos</span></div><i></i><strong>20 000</strong></li>
+              <li><div><b>Meat lover</b><span>Côte de bœuf, poulet du pays, saucisses, gratin</span></div><i></i><strong>20 000</strong></li>
+              <li><div><b>Mixed grill du Garden</b><span>Brochettes de bœuf, confit de poulet, merguez</span></div><i></i><strong>17 500</strong></li>
+            </ul><p class="note">La Fiesta se commande 24 heures à l’avance.</p>
+          </section>
+          <section class="panneau" id="p-pizzas" data-r="pizzas">
+            <h3>Pizzas</h3>
+            <ul>
+              <li><div><b>Gigantesca Sahélienne</b><span>Bœuf épicé, poulet rôti, saucisse piquante</span></div><i></i><strong>17 500</strong></li>
+              <li><div><b>Gigantesca Italienne</b><span>Champignons, frites cheddar, jambon mozzarella</span></div><i></i><strong>17 500</strong></li>
+              <li><div><b>Gigantesca Végétarienne</b><span>Légumes rôtis, câpres, petits pois, olives</span></div><i></i><strong>17 500</strong></li>
+              <li><div><b>Intégration</b><span>Blanc de poulet, jambon, pommes de terre, crème</span></div><i></i><strong>8 000</strong></li>
+              <li><div><b>Tropicana</b> <em>Nouveau</em><span>Ananas, maïs doux, poulet relevé, poivron</span></div><i></i><strong>8 000</strong></li>
+              <li><div><b>Océane</b><span>Crevettes, calamars, moules</span></div><i></i><strong>10 000</strong></li>
+              <li><div><b>Végétarienne du Garden</b><span>Aubergine, courgette, poivron, olives</span></div><i></i><strong>6 000</strong></li>
+              <li><div><b>Margherita</b><span>Tomate, fromage, origan</span></div><i></i><strong>5 000</strong></li>
+            </ul><p class="note">La Gigantesca mesure 60 cm, pour 4 ou 5 personnes.</p>
+          </section>
+          <section class="panneau" id="p-entrees" data-r="entrees">
+            <h3>Entrées</h3>
+            <ul>
+              <li><div><b>Rosace de gambas</b> <em>Nouveau</em><span>Gambas panées au coco râpé, betterave, concombre</span></div><i></i><strong>10 000</strong></li>
+              <li><div><b>Salade gourmande du Garden</b><span>Saumon fumé, œufs de caille, pommes de terre</span></div><i></i><strong>9 000</strong></li>
+              <li><div><b>Assiette de capitaine fumé</b></div><i></i><strong>9 000</strong></li>
+              <li><div><b>Tartare d’avocat aux crevettes</b></div><i></i><strong>8 000</strong></li>
+              <li><div><b>Beignets de calamars croustillants</b> <em>Nouveau</em></div><i></i><strong>8 000</strong></li>
+              <li><div><b>Salade aux blancs de poulet</b><span>Laitue, croûtons, poulet à l’ail</span></div><i></i><strong>5 000</strong></li>
+              <li><div><b>Consommé de poulet au maïs doux</b></div><i></i><strong>4 000</strong></li>
+              <li><div><b>Velouté de carottes</b></div><i></i><strong>4 000</strong></li>
+            </ul>
+          </section>
+          <section class="panneau" id="p-desserts" data-r="desserts">
+            <h3>Desserts</h3>
+            <ul>
+              <li><div><b>Fondant tiède au chocolat</b><span>Cœur coulant, boule de glace vanille</span></div><i></i><strong>3 500</strong></li>
+              <li><div><b>Crêpes tagliatelles</b><span>Glace vanille et chocolat fondu</span></div><i></i><strong>4 000</strong></li>
+              <li><div><b>Mousse au chocolat</b><span>Parfumée au zeste de citron vert</span></div><i></i><strong>3 500</strong></li>
+              <li><div><b>Bavarois au citron</b></div><i></i><strong>3 500</strong></li>
+              <li><div><b>Panacotta aux fruits</b> <em>Nouveau</em></div><i></i><strong>3 500</strong></li>
+              <li><div><b>Pain perdu</b><span>Doré au four</span></div><i></i><strong>3 500</strong></li>
+              <li><div><b>Tiramisu</b><span>Mascarpone, génoise, boudoirs et cacao</span></div><i></i><strong>3 000</strong></li>
+              <li><div><b>Salade de fruits</b></div><i></i><strong>2 500</strong></li>
+            </ul>
+          </section>
+          <section class="panneau" id="p-bar" data-r="bar">
+            <h3>Bar</h3>
+            <ul>
+              <li><div><b>Garden Show</b><span>Cointreau, rhum blanc, gingembre, citron, grenadine</span></div><i></i><strong>5 000</strong></li>
+              <li><div><b>100 % Garçon</b><span>Passion, gingembre, girofle, rhum, vanille</span></div><i></i><strong>5 000</strong></li>
+              <li><div><b>Mojito Passion</b><span>Menthe, jus de passion, deux rhums</span></div><i></i><strong>5 000</strong></li>
+              <li><div><b>Spécial Garden</b><span>Sans alcool. Ananas, orange, crème, menthe glacée</span></div><i></i><strong>4 000</strong></li>
+              <li><div><b>Love Africa</b><span>Sans alcool. Ananas, banane, vanille, fraise, lait</span></div><i></i><strong>4 000</strong></li>
+              <li><div><b>Sankara</b><span>Sans alcool. Passion, vanille, miel, lait frais</span></div><i></i><strong>4 000</strong></li>
+              <li><div><b>Bissap, gingembre ou pain de singe</b></div><i></i><strong>1 000</strong></li>
+              <li><div><b>Pression Castel</b><span>50 cl</span></div><i></i><strong>2 000</strong></li>
+            </ul><p class="note">L’abus d’alcool est dangereux pour la santé.</p>
+          </section>
+      </div>
+    </div>
+    <p class="toute cadre"><a class="btn trait" href="https://heyzine.com/flip-book/3ede3f5c6d.html" target="_blank" rel="noopener noreferrer">Feuilleter le menu officiel</a></p>
   </section>
 
   <section class="lieu" id="lieu">
-    <div class="tour" id="tour" hidden><div class="vue3d"><canvas id="toile2" aria-hidden="true"></canvas><div class="notice" id="notice" aria-live="polite"></div><nav class="etapes" id="etapes" aria-label="Les cinq lieux"></nav></div></div>
+    <div class="tour" id="tour" hidden>
+      <div class="salle3d" id="salle3d">
+        <p class="geant" id="geant" aria-hidden="true"></p>
+        <div class="volets" id="volets" aria-hidden="true"></div>
+        <canvas id="poussiere" aria-hidden="true"></canvas>
+        <div class="notice" id="notice" aria-live="polite"></div>
+        <nav class="etapes" id="etapes" aria-label="Les cinq lieux"></nav>
+      </div>
+    </div>
     <div class="cadre">
       <div class="intro"><h2>Cinq endroits où s’installer</h2><p>Autour du bassin, sous les arbres ou côté pelouse.</p></div>
       <ul class="visite" id="visite">
-        <li class="ouvert"><button type="button" aria-expanded="true"><img src="img/l-terrasse.webp" alt="Terrasse et fauteuils au bord de la piscine, vus de haut" loading="lazy" width="1200" height="1000"><span class="legende"><b>La terrasse au bord de l’eau</b><span>Fauteuils tressés à deux pas du bassin, à l’ombre des panneaux solaires.</span></span></button></li>
-        <li class=""><button type="button" aria-expanded="false"><img src="img/l-salle2.webp" alt="Grande table dressée entourée de fauteuils à motifs tropicaux" loading="lazy" width="1200" height="1000"><span class="legende"><b>La salle feuillage</b><span>Bananiers et monsteras jusque sur les fauteuils. Idéale pour les grandes tablées.</span></span></button></li>
-        <li class=""><button type="button" aria-expanded="false"><img src="img/l-salon.webp" alt="Petit salon en bois éclairé par des guirlandes, la nuit" loading="lazy" width="1200" height="1000"><span class="legende"><b>Les petits salons</b><span>Banquettes basses et guirlandes, un coin à soi sous les arbres.</span></span></button></li>
-        <li class=""><button type="button" aria-expanded="false"><img src="img/l-billard.webp" alt="Table de billard sous l’auvent, face à la pelouse" loading="lazy" width="1200" height="1000"><span class="legende"><b>Le billard</b><span>Sous l’auvent, côté pelouse. La table de ping-pong est juste derrière.</span></span></button></li>
-        <li class=""><button type="button" aria-expanded="false"><img src="img/l-avion.webp" alt="Aire de jeux en forme d’avion avec toboggan bleu" loading="lazy" width="1200" height="1000"><span class="legende"><b>L’avion des enfants</b><span>Un vrai toboggan qui sort de la carlingue. Accès avec consommation.</span></span></button></li>
+        <li class="ouvert"><button type="button" aria-expanded="true"><img src="img/l-terrasse.webp" alt="Terrasse et fauteuils au bord de la piscine, vus de haut" loading="lazy" width="2048" height="1152"><span class="legende"><b>La terrasse au bord de l’eau</b><span>Fauteuils tressés à deux pas du bassin, à l’ombre des panneaux solaires.</span></span></button></li>
+        <li class=""><button type="button" aria-expanded="false"><img src="img/l-salle2.webp" alt="Grande table dressée entourée de fauteuils à motifs tropicaux" loading="lazy" width="2048" height="1152"><span class="legende"><b>La salle feuillage</b><span>Bananiers et monsteras jusque sur les fauteuils. Idéale pour les grandes tablées.</span></span></button></li>
+        <li class=""><button type="button" aria-expanded="false"><img src="img/l-salon.webp" alt="Petit salon en bois éclairé par des guirlandes, la nuit" loading="lazy" width="2048" height="1152"><span class="legende"><b>Les petits salons</b><span>Banquettes basses et guirlandes, un coin à soi sous les arbres.</span></span></button></li>
+        <li class=""><button type="button" aria-expanded="false"><img src="img/l-billard.webp" alt="Table de billard sous l’auvent, face à la pelouse" loading="lazy" width="2048" height="1152"><span class="legende"><b>Le billard</b><span>Sous l’auvent, côté pelouse. La table de ping-pong est juste derrière.</span></span></button></li>
+        <li class=""><button type="button" aria-expanded="false"><img src="img/l-avion.webp" alt="Aire de jeux en forme d’avion avec toboggan bleu" loading="lazy" width="2048" height="1152"><span class="legende"><b>L’avion des enfants</b><span>Un vrai toboggan qui sort de la carlingue. Accès avec consommation.</span></span></button></li>
       </ul>
     </div>
   </section>
@@ -226,13 +237,19 @@
         </div>
       </div>
     </div>
-    <div class="brunch">
-      <div class="image" id="ouverture"><img src="img/buffet1.webp" alt="Bacs du buffet : riz, gratins, viandes et fruits" width="1004" height="908" loading="lazy" data-derive></div>
-      <div class="texte">
-        <h2>Le dimanche, c’est brunch et piscine</h2>
-        <p>Buffet à volonté de 12&nbsp;h à 15&nbsp;h&nbsp;30. L’accès au bassin est compris.</p>
-        <dl class="prix"><div><dt>Adulte</dt><dd>10&nbsp;000 <small>FCFA</small></dd></div><div><dt>Enfant de 3 à 10 ans</dt><dd>6&nbsp;000 <small>FCFA</small></dd></div></dl>
-        <a class="btn plein" href="#reserver" data-dimanche>Réserver pour dimanche</a>
+    <div class="brunch" id="brunch">
+      <div class="nappe">
+        <div class="image"><img src="img/v-brunch.webp" alt="Le buffet du brunch : pizza, pâtisseries, crêpes, fruits frais, poulet et poisson" width="1824" height="1024" loading="lazy"></div>
+        <video id="film-brunch" data-film="brunch" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <canvas id="toile-brunch" aria-hidden="true"></canvas>
+        <p class="dimanche" aria-hidden="true">Le dimanche, c’est</p>
+        <div class="texte">
+          <h2>Le dimanche, c’est brunch et piscine</h2>
+          <p>Buffet à volonté de 12&nbsp;h à 15&nbsp;h&nbsp;30. L’accès au bassin est compris.</p>
+          <dl class="prix"><div><dt>Adulte</dt><dd>10&nbsp;000 <small>FCFA</small></dd></div><div><dt>Enfant de 3 à 10 ans</dt><dd>6&nbsp;000 <small>FCFA</small></dd></div></dl>
+          <a class="btn plein" href="#reserver" data-dimanche>Réserver pour dimanche</a>
+        </div>
+        <button class="pause" data-pause type="button" aria-pressed="false">Mettre en pause</button>
       </div>
     </div>
     <div class="cadre fetes">
@@ -276,21 +293,31 @@
           <div class="champ"><label for="nb">Nombre de personnes</label>
             <div class="pas"><button type="button" data-pas="-1" aria-label="Une personne de moins">−</button><input id="nb" name="nb" type="number" inputmode="numeric" min="1" max="200" value="2" required aria-describedby="nb-e"><button type="button" data-pas="1" aria-label="Une personne de plus">+</button></div><p class="err" id="nb-e"></p></div>
           <div class="champ"><label for="mot">Un mot pour l’équipe (facultatif)</label><input id="mot" name="mot" type="text" maxlength="200" placeholder="Anniversaire, allergie, près de l’eau…"></div>
-          <div class="ticket" id="ticket" aria-hidden="true"><img src="img/embleme.png" alt="" width="54" height="54"><p><b id="t-qui">Table pour 2</b><span id="t-quand"></span></p><strong id="t-heure">19&nbsp;h&nbsp;30</strong></div>
           <p class="astuce" id="astuce" aria-live="polite"></p>
           <button class="btn plein vert" type="submit">Envoyer sur WhatsApp</button>
           <p class="retour" id="retour" role="status"></p>
         </form>
       </div>
-      <div class="infos" id="infos">
-        <h2>Infos et accès</h2>
-        <dl>
-          <div><dt>Téléphone</dt><dd><a href="tel:+22661161515">+226 61 16 15 15</a></dd></div>
-          <div><dt>Adresse</dt><dd>Avenue Pascal Zagré, Ouaga&nbsp;2000<br>Ouagadougou, Burkina&nbsp;Faso<br><a href="https://maps.app.goo.gl/39vnD5vBFdR9zLdE8" target="_blank" rel="noopener noreferrer">Itinéraire sur Google Maps</a></dd></div>
-          <div><dt>Horaires</dt><dd><table><tr data-j="1 2 3 4"><th scope="row">Lundi à jeudi</th><td>6&nbsp;h à 23&nbsp;h</td></tr><tr data-j="5 6 0"><th scope="row">Vendredi à dimanche</th><td>6&nbsp;h à minuit</td></tr></table></dd></div>
-          <div><dt>Bon à savoir</dt><dd>Parking devant le restaurant, entrée accessible en fauteuil roulant.</dd></div>
-        </dl>
+      <div class="carton" aria-hidden="true">
+        <div class="ticket" id="ticket" data-relief>
+          <div class="vignette"><img src="img/jardin-m.webp" alt="" width="1280" height="710" loading="lazy"></div>
+          <div class="talon"><p id="t-qui">Table pour 2</p><p id="t-quand"></p><strong id="t-heure">19&nbsp;h&nbsp;30</strong><img src="img/embleme.png" alt="" width="64" height="64"></div>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <section class="venir" id="infos" aria-labelledby="venir-t">
+    <div class="ciel"><canvas id="plan" aria-hidden="true"></canvas></div>
+    <div class="cadre arrivee"><h2 id="venir-t">Infos et accès</h2><p>Descendez jusqu’au jardin.</p></div>
+    <div class="cadre fiches">
+      <div class="fiche"><h3>Avenue Pascal&nbsp;Zagré, Ouaga&nbsp;2000</h3><p>Ouagadougou, Burkina&nbsp;Faso. Parking devant le restaurant, entrée accessible en fauteuil roulant.</p><p><a class="btn plein" href="https://maps.app.goo.gl/39vnD5vBFdR9zLdE8" target="_blank" rel="noopener noreferrer">Itinéraire sur Google Maps</a></p></div>
+      <div class="fiche heures">
+        <svg class="montre24" viewBox="0 0 200 200" aria-hidden="true"><circle class="fond" cx="100" cy="100" r="86"/><circle class="arc" id="arc" cx="100" cy="100" r="86" pathLength="24" transform="rotate(90 100 100)"/><g class="reperes"><text x="100" y="36">12</text><text x="166" y="106">18</text><text x="100" y="178">0</text><text x="34" y="106">6</text></g><g id="aiguille"><path d="M100 100V26"/><circle cx="100" cy="100" r="6"/></g></svg>
+        <div><h3 id="maintenant">Ouvert tous les jours dès 6&nbsp;h</h3><table><tr data-j="1 2 3 4"><th scope="row">Lundi à jeudi</th><td>6&nbsp;h à 23&nbsp;h</td></tr><tr data-j="5 6 0"><th scope="row">Vendredi à dimanche</th><td>6&nbsp;h à minuit</td></tr></table></div>
+      </div>
+      <div class="fiche"><p>Une question, une grande table&nbsp;?</p><a class="tel" href="tel:+22661161515">+226 61 16 15 15</a></div>
+      <p class="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Plan : © contributeurs OpenStreetMap</a></p>
     </div>
   </section>
 </main>
