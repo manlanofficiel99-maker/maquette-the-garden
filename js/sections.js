@@ -9,6 +9,8 @@ window.JardinSections = function ({ calme, decouper }) {
   const debout = () => innerWidth <= 800 && innerHeight > innerWidth;
   const auto = () => (calme.matches ? 'auto' : 'smooth');
   const haut = e => e.getBoundingClientRect().top + scrollY;
+  const enAvance = [], garde = [];
+  const charger = u => new Promise(ok => { const i = new Image(); garde.push(i); i.onload = () => (i.decode ? i.decode().then(ok, ok) : ok()); i.onerror = ok; i.src = u; });
   const image = src => { const i = new Image(); i.src = src; return i; };
 
   // une boucle d'images qui ne tourne que lorsque la section est à l'écran
@@ -66,6 +68,7 @@ window.JardinSections = function ({ calme, decouper }) {
     }
     liens.forEach((l, i) => l.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: haut(menu) + tops[i] - innerHeight * (debout() ? .5 : .2), behavior: auto() }); history.replaceState(null, '', l.getAttribute('href')); }));
     $$('a[href="#p-planches"]:not(#rubriques a)').forEach(l => l.addEventListener('click', e => { e.preventDefault(); liens[2].click(); }));
+    $$('.assiette img', service).forEach(i => enAvance.push(() => { i.loading = 'eager'; return i.complete ? 0 : new Promise(ok => { i.onload = i.onerror = ok; }); }));
     dessiner(.016, 0); boucle(sec, dessiner, '20% 0px');
   })();
 
@@ -75,7 +78,7 @@ window.JardinSections = function ({ calme, decouper }) {
     const lis = $$('#visite li'), noms = ['terrasse', 'salle2', 'salon', 'billard', 'avion'], MOTS = ['Terrasse', 'Feuillage', 'Lucioles', 'Billard', 'Décollage'], COURT = ['Terrasse', 'Salle', 'Salons', 'Billard', 'Avion'];
     const POINT = [[.5, .55], [.55, .6], [.74, .55], [.55, .55], [.44, .5]], GRAINS = ['#ffffff', '#e6f28a', '#ffd873', '#ffffff', '#ffffff'], n = noms.length;
     tour.hidden = false; racine.classList.add('tour3d');
-    const src = noms.map(k => `img/l-${k}.webp`), imgs = [];
+    const src = noms.map(k => `img/l-${k}.webp`), leger = noms.map(k => `img/l-${k}-p.webp`), pretes = [];
     const textes = lis.map(li => [$('.legende b', li).textContent, $('.legende span', li).textContent]);
     const pas = () => (tour.offsetHeight - innerHeight) / (n - .45);
     const boutons = COURT.map((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = m; b.addEventListener('click', () => scrollTo({ top: haut(tour) + pas() * (i + (i ? .04 : 0)), behavior: 'smooth' })); etapes.append(b); return b; });
@@ -93,7 +96,7 @@ window.JardinSections = function ({ calme, decouper }) {
     let paire = '';
     const ajuster = () => { const base = parseFloat(getComputedStyle(geant).fontSize); mots.forEach(m => { m.style.fontSize = ''; const r = document.createRange(); r.selectNodeContents(m); const l = r.getBoundingClientRect().width; if (l > 1) m.style.fontSize = Math.min(base, base * innerWidth * .93 / l) + 'px'; }); };
     if (document.fonts) document.fonts.load('100px Tenor').then(ajuster); addEventListener('resize', ajuster);
-    const habiller = (el, i, g) => { const t = tailles[i]; el.style.backgroundImage = `url(${src[i]})`; el.style.backgroundSize = `${t.w}px ${t.h}px`; el.style.backgroundPosition = `${t.x - g}px ${t.y}px`; };
+    const habiller = (el, i, g) => { const t = tailles[i]; el.style.backgroundImage = `url(${pretes[i] ? src[i] : leger[i]})`; el.style.backgroundSize = `${t.w}px ${t.h}px`; el.style.backgroundPosition = `${t.x - g}px ${t.y}px`; };
     new ResizeObserver(fabriquer).observe(cadre); fabriquer();
     let gw = 1, gh = 1, G = []; mesurer(cv, 1.5, (w, h) => { gw = w; gh = h; G = Array.from({ length: innerWidth > 800 ? 46 : 24 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.6, v: .01 + Math.random() * .03, f: Math.random() * 6 })); });
     let val = null, actif = -2, coul = -1, mx = 0, my = 0, cx = 0, cy = 0, vit = 0;
@@ -119,7 +122,8 @@ window.JardinSections = function ({ calme, decouper }) {
       G.forEach(g => { g.y -= g.v * dt * (1 + Math.abs(vit) * 6); if (g.y < -.02) { g.y = 1.02; g.x = Math.random(); } const px = (g.x + .02 * Math.sin(t * .6 + g.f) + cx * .008 * g.r) * gw, r = g.r * gw / 900 * (1 + luc); x.globalAlpha = (.25 + .75 * Math.abs(Math.sin(t * .9 + g.f))) * luc; x.beginPath(); x.arc(px, g.y * gh, r, 0, 6.283); x.fill(); if (luc === 1) { x.globalAlpha *= .16; x.beginPath(); x.arc(px, g.y * gh, r * 5, 0, 6.283); x.fill(); } });
       x.globalAlpha = 1;
     }
-    const guet = new IntersectionObserver(e => { if (e[0].isIntersecting) { guet.disconnect(); src.forEach(u => { const i = image(u); if (i.decode) i.decode().catch(() => {}); imgs.push(i); }); } }, { rootMargin: '220% 0px' }); guet.observe(tour);
+    // d'abord les versions légères, puis les grandes, une par une
+    enAvance.push(...leger.map(u => () => charger(u)), ...src.map((u, i) => () => charger(u).then(() => { pretes[i] = true; paire = ''; })));
     boucle(tour, dessiner, '10% 0px');
   })();
 
@@ -229,4 +233,9 @@ window.JardinSections = function ({ calme, decouper }) {
     if (calme.matches) { logo.onload = () => dessiner(.016, 0); return; }
     boucle(sec, dessiner, '5% 0px');
   })();
+
+  // photos des sections suivantes : chargées en douceur une fois l'accueil prêt
+  const suite = () => enAvance.reduce((p, f) => p.then(f), Promise.resolve());
+  const partir = () => setTimeout(suite, 1200);
+  if (document.readyState === 'complete') partir(); else addEventListener('load', partir, { once: true });
 };

@@ -313,7 +313,7 @@ table{border-collapse:collapse;width:100%}th{font-weight:400;text-align:left}td{
 .menu{position:relative;z-index:1;padding-block:8svh 22svh}
 .panneau{padding-top:14svh}.panneau:first-child{padding-top:4svh}
 .panneau h3{font-size:clamp(3rem,1.2rem + 5.6vw,8.4rem);line-height:.98;margin-bottom:.35em;letter-spacing:-.02em}
-.panneau li{--fil:1;--feu:0;display:flex;align-items:baseline;gap:16px;padding:.72em 0;will-change:transform}
+.panneau li{--fil:1;--feu:0;display:flex;align-items:baseline;gap:16px;padding:.72em 0}
 .panneau li>div{flex:0 1 auto;max-width:78%}
 .panneau li>i{flex:1 1 24px;height:0;border-bottom:2px dotted currentColor;opacity:.55;transform:scaleX(var(--fil));transform-origin:0 50%}
 .panneau b{font:400 clamp(1.3rem,1rem + .95vw,2.05rem)/1.18 var(--titre)}
