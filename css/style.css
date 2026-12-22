@@ -269,7 +269,3 @@ table{border-collapse:collapse;width:100%}th{font-weight:400;text-align:left}td{
 .gl .charge #toile{opacity:0}
 .tete::before{content:"";position:absolute;inset:0 0 -34px;z-index:-2;pointer-events:none;background:linear-gradient(#07130ed9,#07130e8c 55%,transparent);transition:opacity .4s}.tete.pose::before{opacity:0}
 .enseigne{position:relative;z-index:3}.bas{z-index:0}.bas img{opacity:.55}
-
-/* Version de démonstration */
-.maquette{position:fixed;inset:0 0 auto;z-index:41;height:30px;display:flex;align-items:center;justify-content:center;background:var(--creme);color:var(--encre);font-size:14px;font-weight:600;white-space:nowrap}
-.tete{top:30px}.menu-ouvert .tete nav{top:30px}html{scroll-padding-top:97px}
